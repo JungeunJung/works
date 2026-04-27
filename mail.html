@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORK CONNECT — 메일</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  @font-face {
+    font-family: 'SF Pro';
+    src: local('SF Pro Display'), local('SF Pro Text'), local('SFProDisplay-Regular'), local('SFProText-Regular'), local('.AppleSystemUIFont');
+    font-weight: 100 400;
+    unicode-range: U+0020-007E, U+00A0-00FF, U+0100-017F, U+0180-024F, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2100-214F, U+FB01-FB02;
+  }
+  @font-face {
+    font-family: 'SF Pro';
+    src: local('SF Pro Display'), local('SF Pro Text'), local('SFProDisplay-Medium'), local('SFProText-Medium');
+    font-weight: 500 600;
+    unicode-range: U+0020-007E, U+00A0-00FF, U+0100-017F, U+0180-024F, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2100-214F, U+FB01-FB02;
+  }
+  @font-face {
+    font-family: 'SF Pro';
+    src: local('SF Pro Display'), local('SF Pro Text'), local('SFProDisplay-Bold'), local('SFProText-Bold');
+    font-weight: 700 900;
+    unicode-range: U+0020-007E, U+00A0-00FF, U+0100-017F, U+0180-024F, U+2000-206F, U+2070-209F, U+20A0-20CF, U+2100-214F, U+FB01-FB02;
+  }
+
+  :root {
+    --green: #155dfc;
+    --green-hover: #0e4ad4;
+    --green-light: #EEF3FF;
+    --green-bg: #F0F4FF;
+    --red: #E84040;
+    --blue: #1E6FD9;
+    --sidebar-bg: #1E2128;
+    --app-bg: #F0F1F3;
+    --panel-bg: #FFFFFF;
+    --divider: #E5E5E5;
+    --text-primary: #1A1A1A;
+    --text-secondary: #666666;
+    --text-disabled: #AAAAAA;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.10);
+  }
+
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: 'SF Pro', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── GNB ─────────────────────────────── */
+  .gnb {
+    height: 60px;
+    background: #fff;
+    border-bottom: 1px solid var(--divider);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 16px;
+    flex-shrink: 0;
+    z-index: 100;
+  }
+  .gnb-left { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .gnb-hamburger {
+    width: 32px; height: 32px;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center; gap: 5px;
+    cursor: pointer; border-radius: 6px; transition: background .15s;
+  }
+  .gnb-hamburger:hover { background: var(--app-bg); }
+  .gnb-hamburger span { width: 18px; height: 2px; background: var(--text-secondary); border-radius: 2px; display: block; }
+  .gnb-logo { font-size: 16px; font-weight: 700; letter-spacing: -.3px; color: var(--text-primary); user-select: none; }
+  .gnb-logo em { color: var(--green); font-style: normal; }
+  .gnb-module { font-size: 13px; color: var(--text-secondary); padding-left: 10px; border-left: 1px solid var(--divider); }
+  .gnb-center { flex: 1; display: flex; justify-content: center; }
+  .gnb-search {
+    width: 400px; height: 36px;
+    background: var(--app-bg); border: 1px solid var(--divider);
+    border-radius: 20px;
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 14px; cursor: text;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .gnb-search:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,199,60,.12); }
+  .gnb-search input {
+    flex: 1; border: none; background: transparent;
+    font-size: 13px; color: var(--text-primary); outline: none; font-family: inherit;
+  }
+  .gnb-search input::placeholder { color: var(--text-disabled); }
+  .gnb-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .gnb-icon-btn {
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px; cursor: pointer; position: relative;
+    color: var(--text-secondary); transition: background .15s, color .15s;
+    text-decoration: none;
+  }
+  .gnb-icon-btn:hover { background: var(--app-bg); color: var(--green); }
+  .gnb-icon-btn.active { color: var(--green); }
+  .gnb-badge {
+    position: absolute; top: 4px; right: 4px;
+    min-width: 16px; height: 16px; border-radius: 8px;
+    background: var(--red); color: #fff;
+    font-size: 10px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 4px; border: 2px solid #fff;
+  }
+  .gnb-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--green); color: #fff;
+    font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: 2px solid var(--green); margin-left: 4px;
+    transition: box-shadow .15s;
+  }
+  .gnb-avatar:hover { box-shadow: 0 0 0 3px rgba(0,199,60,.25); }
+
+  /* ── Main Layout ─────────────────────── */
+  .main-layout { display: flex; flex: 1; overflow: hidden; }
+
+  /* ── Mail Local Sidebar ──────────────── */
+  .mail-sidebar {
+    width: 200px; flex-shrink: 0;
+    background: var(--panel-bg);
+    border-right: 1px solid var(--divider);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .mail-sidebar-top {
+    padding: 14px 12px 10px;
+    border-bottom: 1px solid var(--divider);
+    flex-shrink: 0;
+  }
+  .btn-compose {
+    width: 100%; height: 38px;
+    background: var(--green); color: #fff; border: none;
+    border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background .15s;
+  }
+  .btn-compose:hover { background: var(--green-hover); }
+
+  .mail-nav { flex: 1; overflow-y: auto; padding: 8px 0; }
+  .mail-nav::-webkit-scrollbar { width: 0; }
+  .nav-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 14px; cursor: pointer; border-radius: 0;
+    color: var(--text-primary); font-size: 13px;
+    transition: background .12s; position: relative;
+    border-left: 3px solid transparent;
+  }
+  .nav-item:hover { background: #f5f5f5; }
+  .nav-item.active {
+    background: var(--green-bg);
+    border-left-color: var(--green);
+    color: var(--green); font-weight: 600;
+  }
+  .nav-item svg { flex-shrink: 0; }
+  .nav-label { flex: 1; }
+  .nav-count {
+    font-size: 11px; font-weight: 700;
+    color: var(--text-secondary); background: var(--app-bg);
+    padding: 1px 6px; border-radius: 10px; min-width: 22px; text-align: center;
+  }
+  .nav-count.unread { background: var(--red); color: #fff; }
+  .nav-section-label {
+    padding: 12px 14px 4px; font-size: 11px; font-weight: 600;
+    color: var(--text-disabled); text-transform: uppercase; letter-spacing: .5px;
+  }
+  .nav-divider { height: 1px; background: var(--divider); margin: 6px 12px; }
+
+  .mail-storage {
+    padding: 12px 14px;
+    border-top: 1px solid var(--divider);
+    flex-shrink: 0;
+  }
+  .storage-bar {
+    height: 4px; background: var(--divider); border-radius: 4px; margin-bottom: 5px;
+    overflow: hidden;
+  }
+  .storage-fill { height: 100%; background: var(--green); border-radius: 4px; width: 42%; }
+  .storage-text { font-size: 11px; color: var(--text-secondary); }
+
+  /* ── Mail List Panel ─────────────────── */
+  .mail-list-panel {
+    width: 340px; flex-shrink: 0;
+    background: var(--panel-bg);
+    border-right: 1px solid var(--divider);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .mail-list-header {
+    height: 52px; padding: 0 14px;
+    border-bottom: 1px solid var(--divider);
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+  }
+  .mail-list-title { font-size: 15px; font-weight: 700; flex: 1; }
+  .mail-list-actions { display: flex; gap: 2px; }
+  .list-action-btn {
+    width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 6px; cursor: pointer; color: var(--text-secondary);
+    transition: background .15s, color .15s;
+  }
+  .list-action-btn:hover { background: var(--app-bg); color: var(--green); }
+
+  .mail-list-filter {
+    padding: 8px 14px; border-bottom: 1px solid var(--divider);
+    display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+  }
+  .filter-chip {
+    padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 500;
+    border: 1px solid var(--divider); color: var(--text-secondary);
+    cursor: pointer; background: #fff; transition: all .12s; font-family: inherit;
+  }
+  .filter-chip:hover { border-color: var(--green); color: var(--green); }
+  .filter-chip.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+  .mail-list { flex: 1; overflow-y: auto; }
+  .mail-list::-webkit-scrollbar { width: 4px; }
+  .mail-list::-webkit-scrollbar-thumb { background: var(--divider); border-radius: 4px; }
+
+  /* Mail list item */
+  .mail-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 14px; cursor: pointer; border-bottom: 1px solid #f0f0f0;
+    transition: background .12s; position: relative;
+  }
+  .mail-item:hover { background: #fafafa; }
+  .mail-item.active { background: var(--green-bg); }
+  .mail-item.unread .mail-sender { font-weight: 700; }
+  .mail-item.unread .mail-subject { font-weight: 600; color: var(--text-primary); }
+  .mail-item-check {
+    width: 16px; height: 16px; border-radius: 4px;
+    border: 1.5px solid var(--divider); flex-shrink: 0;
+    margin-top: 2px; cursor: pointer; transition: border-color .12s;
+  }
+  .mail-item:hover .mail-item-check { border-color: var(--green); }
+  .mail-item-check.checked { background: var(--green); border-color: var(--green); }
+  .mail-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #fff;
+  }
+  .mail-content { flex: 1; overflow: hidden; min-width: 0; }
+  .mail-top-row { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .mail-sender { font-size: 13px; color: var(--text-primary); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mail-time { font-size: 11px; color: var(--text-disabled); flex-shrink: 0; }
+  .mail-subject { font-size: 12px; color: var(--text-secondary); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mail-preview { font-size: 12px; color: var(--text-disabled); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mail-tags { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+  .mail-tag {
+    font-size: 10px; padding: 1px 6px; border-radius: 3px;
+    font-weight: 500;
+  }
+  .mail-tag.important { background: #FFF3CD; color: #856404; }
+  .mail-tag.work { background: rgba(30,111,217,.1); color: var(--blue); }
+  .mail-tag.license { background: rgba(232,64,64,.1); color: var(--red); }
+  .mail-side { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+  .mail-star { color: var(--text-disabled); font-size: 14px; cursor: pointer; transition: color .15s; }
+  .mail-star:hover, .mail-star.starred { color: #F5A623; }
+  .unread-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .mail-attach-icon { color: var(--text-disabled); }
+
+  /* ── Mail Viewer ─────────────────────── */
+  .mail-viewer {
+    flex: 1; display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  .mail-viewer-toolbar {
+    height: 52px; padding: 0 20px;
+    border-bottom: 1px solid var(--divider);
+    display: flex; align-items: center; gap: 6px;
+    background: #fff; flex-shrink: 0;
+  }
+  .toolbar-group { display: flex; gap: 2px; padding: 0 4px; }
+  .toolbar-group + .toolbar-group { border-left: 1px solid var(--divider); }
+  .tb-btn {
+    height: 32px; padding: 0 10px;
+    display: flex; align-items: center; gap: 5px;
+    border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500;
+    color: var(--text-secondary); border: none; background: transparent; font-family: inherit;
+    transition: background .15s, color .15s; white-space: nowrap;
+  }
+  .tb-btn:hover { background: var(--app-bg); color: var(--text-primary); }
+  .tb-btn.primary { background: var(--green); color: #fff; }
+  .tb-btn.primary:hover { background: var(--green-hover); }
+
+  .mail-viewer-content { flex: 1; overflow-y: auto; padding: 24px 32px; }
+  .mail-viewer-content::-webkit-scrollbar { width: 5px; }
+  .mail-viewer-content::-webkit-scrollbar-thumb { background: var(--divider); border-radius: 5px; }
+
+  .mail-view-subject {
+    font-size: 20px; font-weight: 700; color: var(--text-primary);
+    line-height: 1.4; margin-bottom: 16px;
+  }
+
+  .mail-view-meta {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding-bottom: 16px; border-bottom: 1px solid var(--divider);
+    margin-bottom: 24px;
+  }
+  .mail-view-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: #fff; cursor: pointer;
+  }
+  .mail-view-info { flex: 1; }
+  .mail-view-sender {
+    font-size: 14px; font-weight: 600; color: var(--text-primary);
+    margin-bottom: 3px; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .mail-view-sender:hover .sender-name { color: var(--blue); text-decoration: underline; }
+  .sender-email { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
+  .mail-view-to { font-size: 12px; color: var(--text-secondary); }
+  .mail-view-to span { color: var(--text-primary); }
+  .mail-view-datetime { font-size: 12px; color: var(--text-disabled); white-space: nowrap; }
+
+  /* Sender action popup */
+  .sender-popup {
+    display: none; position: fixed;
+    background: #fff; border: 1px solid var(--divider);
+    border-radius: 10px; box-shadow: var(--shadow-md);
+    padding: 16px; z-index: 300; width: 260px;
+  }
+  .sender-popup.show { display: block; }
+  .sender-popup-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .sender-popup-name { font-size: 14px; font-weight: 700; }
+  .sender-popup-email { font-size: 12px; color: var(--text-secondary); }
+  .sender-popup-actions { display: flex; flex-direction: column; gap: 4px; }
+  .sender-popup-btn {
+    padding: 8px 12px; border-radius: 6px; font-size: 13px;
+    color: var(--text-primary); cursor: pointer; transition: background .12s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sender-popup-btn:hover { background: var(--app-bg); }
+
+  /* Mail body */
+  .mail-body {
+    font-size: 14px; line-height: 1.75; color: var(--text-primary);
+    margin-bottom: 24px;
+  }
+  .mail-body p { margin-bottom: 12px; }
+  .mail-body .highlight-red { color: var(--red); font-weight: 700; }
+  .mail-body .highlight-blue { color: var(--blue); font-weight: 700; }
+  .mail-body a { color: var(--blue); }
+  .mail-body table {
+    border-collapse: collapse; width: 100%; margin: 16px 0;
+    font-size: 13px;
+  }
+  .mail-body table th, .mail-body table td {
+    border: 1px solid var(--divider); padding: 8px 12px; text-align: left;
+  }
+  .mail-body table th { background: var(--app-bg); font-weight: 600; }
+  .mail-body ul { padding-left: 20px; margin-bottom: 12px; }
+  .mail-body li { margin-bottom: 4px; }
+
+  /* Attachments */
+  .mail-attachments {
+    padding: 16px; background: var(--app-bg); border-radius: 10px;
+    margin-bottom: 24px;
+  }
+  .attachments-label {
+    font-size: 12px; font-weight: 600; color: var(--text-secondary);
+    margin-bottom: 10px; display: flex; align-items: center; gap: 5px;
+  }
+  .attach-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .attach-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; background: #fff; border: 1px solid var(--divider);
+    border-radius: 8px; cursor: pointer; transition: border-color .15s, box-shadow .15s;
+  }
+  .attach-item:hover { border-color: var(--green); box-shadow: var(--shadow-sm); }
+  .attach-icon {
+    width: 32px; height: 32px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #fff;
+  }
+  .attach-info { }
+  .attach-name { font-size: 12px; font-weight: 500; color: var(--text-primary); }
+  .attach-size { font-size: 11px; color: var(--text-disabled); margin-top: 1px; }
+
+  /* Reply area */
+  .mail-reply-box {
+    border: 1px solid var(--divider); border-radius: 10px;
+    overflow: hidden; box-shadow: var(--shadow-sm);
+  }
+  .reply-box-header {
+    padding: 10px 16px; background: var(--app-bg);
+    border-bottom: 1px solid var(--divider);
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text-secondary);
+  }
+  .reply-box-header strong { color: var(--text-primary); }
+  .reply-to-tabs { display: flex; gap: 4px; }
+  .reply-tab {
+    padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 500;
+    cursor: pointer; border: none; background: transparent; font-family: inherit;
+    color: var(--text-secondary); transition: background .12s;
+  }
+  .reply-tab:hover { background: #e8e8e8; }
+  .reply-tab.active { background: var(--green); color: #fff; }
+  .reply-editor {
+    padding: 14px 16px; min-height: 100px; outline: none;
+    font-size: 13px; line-height: 1.6; color: var(--text-primary);
+    font-family: inherit;
+  }
+  .reply-editor:empty::before { content: '답장을 입력하세요...'; color: var(--text-disabled); }
+  .reply-toolbar {
+    padding: 8px 16px; border-top: 1px solid var(--divider);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .reply-format-btn {
+    width: 28px; height: 28px; border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text-secondary); border: none; background: transparent;
+    font-size: 13px; transition: background .12s; font-family: inherit;
+  }
+  .reply-format-btn:hover { background: var(--app-bg); color: var(--text-primary); }
+  .reply-send {
+    margin-left: auto; height: 32px; padding: 0 16px;
+    background: var(--green); color: #fff; border: none;
+    border-radius: 6px; font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; gap: 5px;
+    transition: background .15s;
+  }
+  .reply-send:hover { background: var(--green-hover); }
+
+  /* Remind popup */
+  .remind-popup {
+    display: none; position: fixed;
+    background: #fff; border: 1px solid var(--divider);
+    border-radius: 10px; box-shadow: var(--shadow-md);
+    padding: 8px; z-index: 300; min-width: 160px;
+  }
+  .remind-popup.show { display: block; }
+  .remind-opt {
+    padding: 8px 12px; border-radius: 6px; font-size: 13px;
+    cursor: pointer; transition: background .12s;
+  }
+  .remind-opt:hover { background: var(--app-bg); }
+
+  /* Avatars */
+  .av-green   { background: #00C73C; }
+  .av-blue    { background: #1E6FD9; }
+  .av-purple  { background: #7B5EA7; }
+  .av-orange  { background: #F5A623; }
+  .av-teal    { background: #00A8A8; }
+  .av-pink    { background: #E84F7E; }
+  .av-slate   { background: #4A5568; }
+  .av-red     { background: var(--red); }
+
+  /* ── GNB Common Panels ───────────────── */
+  .gnb-panel {
+    display: none; position: fixed; top: 68px;
+    background: #fff; border: 1px solid var(--divider);
+    border-radius: 14px; box-shadow: 0 8px 32px rgba(0,0,0,.13);
+    z-index: 500; flex-direction: column; overflow: hidden;
+  }
+  .gnb-panel.show { display: flex; }
+  .notif-panel { right: 56px; width: 360px; }
+  .notif-panel-header {
+    padding: 14px 16px 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--divider);
+  }
+  .notif-panel-title { font-size: 14px; font-weight: 700; }
+  .notif-mark-all { font-size: 12px; color: var(--green); cursor: pointer; font-weight: 500; transition: opacity .15s; }
+  .notif-mark-all:hover { opacity: .7; }
+  .notif-list { overflow-y: auto; max-height: 380px; }
+  .notif-list::-webkit-scrollbar { width: 4px; }
+  .notif-list::-webkit-scrollbar-thumb { background: var(--divider); border-radius: 4px; }
+  .notif-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 16px; border-bottom: 1px solid #f5f5f5;
+    cursor: pointer; transition: background .12s;
+  }
+  .notif-item:hover { background: #fafafa; }
+  .notif-item.unread { background: #F8FAFF; }
+  .notif-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 13px; font-weight: 700; }
+  .notif-body { flex: 1; }
+  .notif-text { font-size: 13px; color: var(--text-primary); line-height: 1.45; }
+  .notif-text strong { font-weight: 600; }
+  .notif-time { font-size: 11px; color: var(--text-disabled); margin-top: 3px; }
+  .notif-unread-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; margin-top: 5px; }
+  .notif-footer { padding: 10px 16px; text-align: center; font-size: 12px; color: var(--green); cursor: pointer; font-weight: 500; border-top: 1px solid var(--divider); transition: background .12s; }
+  .notif-footer:hover { background: var(--green-bg); }
+  .profile-panel { right: 12px; width: 240px; }
+  .profile-panel-head { padding: 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--divider); }
+  .profile-avatar-lg { width: 44px; height: 44px; border-radius: 50%; background: var(--green); color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid var(--green); flex-shrink: 0; }
+  .profile-name { font-size: 14px; font-weight: 700; }
+  .profile-email { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+  .profile-status { display: flex; align-items: center; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--divider); }
+  .status-label { font-size: 12px; color: var(--text-secondary); }
+  .status-options { display: flex; gap: 4px; margin-left: auto; }
+  .status-opt { font-size: 11px; padding: 3px 8px; border-radius: 20px; border: 1px solid var(--divider); cursor: pointer; transition: all .12s; color: var(--text-secondary); }
+  .status-opt:hover { border-color: var(--green); color: var(--green); }
+  .status-opt.active { background: var(--green); color: #fff; border-color: var(--green); }
+  .profile-menu { padding: 6px 0; }
+  .profile-menu-item { display: flex; align-items: center; gap: 8px; padding: 9px 16px; font-size: 13px; color: var(--text-primary); cursor: pointer; transition: background .12s; }
+  .profile-menu-item:hover { background: #fafafa; }
+  .profile-menu-item.danger { color: var(--red); }
+  .profile-menu-item svg { color: var(--text-secondary); flex-shrink: 0; }
+  .profile-menu-item.danger svg { color: var(--red); }
+  .profile-divider { height: 1px; background: var(--divider); margin: 4px 0; }
+  .gnb-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .gnb-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .gnb-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .gnb-hamburger span { transition: transform .2s, opacity .2s; }
+  .gnb-search:focus-within { box-shadow: 0 0 0 3px rgba(21,93,252,.15); border-color: var(--green); }
+</style>
+</head>
+<body>
+
+<!-- GNB -->
+<header class="gnb">
+  <div class="gnb-left">
+    <div class="gnb-hamburger"><span></span><span></span><span></span></div>
+    <span class="gnb-logo">WORK <em>CONNECT</em></span>
+    <span class="gnb-module">메일</span>
+  </div>
+  <div class="gnb-center">
+    <div class="gnb-search">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" placeholder="메일 검색">
+    </div>
+  </div>
+  <div class="gnb-right">
+    <div class="gnb-icon-btn active" title="메일">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg>
+    </div>
+    <a class="gnb-icon-btn" title="캘린더" href="calendar.html">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    </a>
+    <a class="gnb-icon-btn" title="메시지" href="messenger.html">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+    </a>
+    <div class="gnb-icon-btn" title="알림">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <span class="gnb-badge">3</span>
+    </div>
+    <div class="gnb-avatar">나</div>
+  </div>
+</header>
+
+<div class="main-layout">
+
+  <!-- Mail Local Sidebar -->
+  <aside class="mail-sidebar">
+    <div class="mail-sidebar-top">
+      <button class="btn-compose" id="btnCompose">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        메일 쓰기
+      </button>
+    </div>
+    <nav class="mail-nav">
+      <div class="nav-item active">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>
+        <span class="nav-label">수신함</span>
+        <span class="nav-count unread">24</span>
+      </div>
+      <div class="nav-item">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span class="nav-label">중요</span>
+        <span class="nav-count">7</span>
+      </div>
+      <div class="nav-item">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>
+        <span class="nav-label">임시보관함</span>
+        <span class="nav-count">3</span>
+      </div>
+      <div class="nav-item">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        <span class="nav-label">보낸 메일함</span>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section-label">레이블</div>
+      <div class="nav-item">
+        <span style="width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block;flex-shrink:0;"></span>
+        <span class="nav-label">라이선스 관련</span>
+        <span class="nav-count unread">2</span>
+      </div>
+      <div class="nav-item">
+        <span style="width:10px;height:10px;border-radius:50%;background:var(--blue);display:inline-block;flex-shrink:0;"></span>
+        <span class="nav-label">프로젝트 Q2</span>
+        <span class="nav-count">11</span>
+      </div>
+      <div class="nav-item">
+        <span style="width:10px;height:10px;border-radius:50%;background:#F5A623;display:inline-block;flex-shrink:0;"></span>
+        <span class="nav-label">팀 공지</span>
+        <span class="nav-count">5</span>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-item">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+        <span class="nav-label">휴지통</span>
+      </div>
+      <div class="nav-item">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        <span class="nav-label">스팸함</span>
+      </div>
+    </nav>
+    <div class="mail-storage">
+      <div class="storage-bar"><div class="storage-fill"></div></div>
+      <div class="storage-text">4.2 GB / 10 GB 사용 중</div>
+    </div>
+  </aside>
+
+  <!-- Mail List Panel -->
+  <div class="mail-list-panel">
+    <div class="mail-list-header">
+      <span class="mail-list-title">수신함</span>
+      <div class="mail-list-actions">
+        <div class="list-action-btn" title="새로고침">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+        </div>
+        <div class="list-action-btn" title="필터">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        </div>
+        <div class="list-action-btn" title="더보기" style="font-weight:700; font-size:16px; color:var(--text-secondary);">⋯</div>
+      </div>
+    </div>
+    <div class="mail-list-filter">
+      <button class="filter-chip active">전체</button>
+      <button class="filter-chip">안읽음</button>
+      <button class="filter-chip">중요</button>
+      <button class="filter-chip">첨부파일</button>
+    </div>
+    <div class="mail-list" id="mailList">
+
+      <!-- 1. Adobe 라이선스 (unread, active) -->
+      <div class="mail-item unread active" onclick="selectMail(this)">
+        <div class="mail-item-check"></div>
+        <div class="mail-avatar av-red">IT</div>
+        <div class="mail-content">
+          <div class="mail-top-row">
+            <span class="mail-sender">IT 관리팀 (자동발송)</span>
+            <span class="mail-time">오후 2:30</span>
+          </div>
+          <div class="mail-subject">⚠️ Adobe Creative Cloud 라이선스 만료 7일 전 안내</div>
+          <div class="mail-preview">안녕하세요. 귀하의 Adobe Creative Cloud 라이선스가 2026년 5월 1일 만료...</div>
+          <div class="mail-tags">
+            <span class="mail-tag license">라이선스</span>
+            <span class="mail-tag important">중요</span>
+          </div>
+        </div>
+        <div class="mail-side">
+          <span class="mail-star starred">★</span>
+          <span class="unread-dot"></span>
+        </div>
+      </div>
+
+      <!-- 2. 김민준 (unread) -->
+      <div class="mail-item unread" onclick="selectMail(this)">
+        <div class="mail-item-check"></div>
+        <div class="mail-avatar av-blue">김</div>
+        <div class="mail-content">
+          <div class="mail-top-row">
+            <span class="mail-sender">김민준</span>
+            <span class="mail-time">오후 2:15</span>
+          </div>
+          <div class="mail-subject">RE: Q2 프로젝트 일정 조율 요청</div>
+          <div class="mail-preview">네, 확인했습니다. 내일 오전 10시에 다시 검토해보겠습니다...</div>
+          <div class="mail-tags"><span class="mail-tag work">프로젝트 Q2</span></div>
+        </div>
+        <div class="mail-side">
+          <span class="mail-star">☆</span>
+          <span class="unread-dot"></span>
+        </div>
+      </div>
+
+      <!-- 3. 이서연 -->
+      <div class="mail-item" onclick="selectMail(this)">
+        <div class="mail-item-check"></div>
+        <div class="mail-avatar av-pink">이</div>
+        <div class="mail-content">
+          <div class="mail-top-row">
+            <span class="mail-sender">이서연</span>
+            <span class="mail-time">오후 1:42</span>
+          </div>
+          <div class="mail-subject">디자인 시안 검토 요청드립니다</div>
+          <div class="mail-preview">안녕하세요, 이번 CONNECT UI 개선 시안 검토 요청드립니다. 피그마 링크...</div>
+        </div>
+        <div class="mail-side">
+          <span class="mail-star">☆</span>
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="mail-attach-icon"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+        </div>
+      </div>
+
+      <!-- 4. 박지훈 (unread) -->
+      <div class="mail-item unread" onclick="selectMail(this)">
+        <div class="mail-item-check"></div>
+        <div class="mail-avatar av-purple">박</div>
+        <div class="mail-content">
+          <div class="mail-top-row">
+            <span class="mail-sender">박지훈 · 디자인팀</span>
+            <span class="mail-time">오전 11:30</span>
+          </div>
+          <div class="mail-subject">내일 최종 리뷰 미팅 아젠다 공유</div>
+          <div class="mail-preview">내일 오후 3시 최종 리뷰 미팅 아젠다를 공유드립니다. 1. UI 버전 확정...</div>
+          <div class="mail-tags"><span class="mail-tag work">프로젝트 Q2</span></div>
+        </div>
+        <div class="mail-side">
+          <span class="mail-star starred">★</span>
+          <span class="unread-dot"></span>
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="mail-attach-icon"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+        </div>
+      </div>
+
+      <!-- 5. 전체 공지 -->
+      <div class="mail-item" onclick="selectMail(this)">
+        <div class="mail-item-check"></div>
+        <div class="mail-avatar av-orange">공</div>
+        <div class="mail-content">
+          <div class="mail-top-row">
+            <span class="mail-sender">전사 공지 (HR팀)</span>
+            <span class="mail-time">오전 9:00</span>
+          </div>
+          <div class="mail-subject">[공지] 2026년 상반기 워크샵 일정 안내</div>
+          <div class="mail-preview">안녕하세요. 2026년 상반기 전사 워크샵 일정을 안내해드립니다. 일시: 5월...</div>
+          <div class="mail-tags"><span class="mail-tag important">팀 공지</span></div>
+        </div>
+        <div class="mail-side">
+          <span class="mail-star">☆</span>
+        </div>
+      </div>
+
+      <!-- 6. 협력업체 -->
+      <div class="mail-item unread" onclick="selectMail(this)">
+        <div class="mail-item-check"></div>
+        <div class="mail-avatar av-slate">박</div>
+        <div class="mail-content">
+          <div class="mail-top-row">
+            <span class="mail-sender">박지호 <span style="color:var(--blue);font-size:10px;font-weight:600;">[협력업체]</span></span>
+            <span class="mail-time">어제</span>
+          </div>
+          <div class="mail-subject">미팅 일정 확인 부탁드립니다</div>
+          <div class="mail-preview">안녕하세요. 다음 주 미팅 가능한 시간대를 확인 부탁드립니다. 가능한...</div>
+        </div>
+        <div class="mail-side">
+          <span class="mail-star">☆</span>
+          <span class="unread-dot"></span>
+        </div>
+      </div>
+
+      <!-- 7. 홍길동 -->
+      <div class="mail-item" onclick="selectMail(this)">
+        <div class="mail-item-check"></div>
+        <div class="mail-avatar av-teal">홍</div>
+        <div class="mail-content">
+          <div class="mail-top-row">
+            <span class="mail-sender">홍길동 · 마케팅팀</span>
+            <span class="mail-time">어제</span>
+          </div>
+          <div class="mail-subject">마케팅 x 개발 킥오프 미팅 자료</div>
+          <div class="mail-preview">내일 킥오프 미팅 자료를 첨부드립니다. 미리 검토해주시면 감사하겠습니다...</div>
+        </div>
+        <div class="mail-side">
+          <span class="mail-star">☆</span>
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" class="mail-attach-icon"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+        </div>
+      </div>
+
+      <!-- 8. 최은지 -->
+      <div class="mail-item" onclick="selectMail(this)">
+        <div class="mail-item-check"></div>
+        <div class="mail-avatar av-pink">최</div>
+        <div class="mail-content">
+          <div class="mail-top-row">
+            <span class="mail-sender">최은지 · 디자인팀</span>
+            <span class="mail-time">4월 23일</span>
+          </div>
+          <div class="mail-subject">CONNECT UI 가이드라인 업데이트 사항 공유</div>
+          <div class="mail-preview">안녕하세요! CONNECT 디자인 가이드라인 v2.1이 업데이트 되었습니다...</div>
+        </div>
+        <div class="mail-side">
+          <span class="mail-star">☆</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Mail Viewer -->
+  <main class="mail-viewer">
+    <div class="mail-viewer-toolbar">
+      <div class="toolbar-group">
+        <button class="tb-btn primary">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 00-4-4H4"/></svg>
+          답장
+        </button>
+        <button class="tb-btn">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><polyline points="15 4 20 9 15 14"/><path d="M4 9h16"/></svg>
+          전체 답장
+        </button>
+        <button class="tb-btn">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 10 20 15 15 20"/><path d="M4 4v7a4 4 0 004 4h12"/></svg>
+          전달
+        </button>
+      </div>
+      <div class="toolbar-group">
+        <button class="tb-btn">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+          삭제
+        </button>
+        <button class="tb-btn">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          스팸신고
+        </button>
+        <button class="tb-btn" id="reminderBtn">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          리마인드
+        </button>
+        <button class="tb-btn">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9V3z"/></svg>
+          이동
+        </button>
+      </div>
+      <div style="margin-left:auto; display:flex; gap:4px;">
+        <button class="tb-btn">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="tb-btn">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mail-viewer-content">
+      <div class="mail-view-subject">⚠️ Adobe Creative Cloud 라이선스 만료 7일 전 안내</div>
+
+      <div class="mail-view-meta">
+        <div class="mail-view-avatar av-red" id="senderAvatar" style="cursor:pointer;">IT</div>
+        <div class="mail-view-info">
+          <div class="mail-view-sender" id="senderName">
+            <span class="sender-name">IT 관리팀 (자동발송)</span>
+            <span class="sender-email">&lt;it-notify@workconnect.io&gt;</span>
+          </div>
+          <div class="mail-view-to">받는 사람: <span>나 (wwd1209@workconnect.io)</span> 외 24명</div>
+        </div>
+        <div class="mail-view-datetime">2026년 4월 24일 목요일 오후 2:30</div>
+      </div>
+
+      <div class="mail-body">
+        <p>안녕하세요,</p>
+        <p>WORK CONNECT IT 관리팀에서 라이선스 만료 안내를 드립니다.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>소프트웨어</th>
+              <th>현재 사용자</th>
+              <th>만료일</th>
+              <th>상태</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Adobe Creative Cloud</td>
+              <td>디자인팀 전체 (12명)</td>
+              <td><span style="color:var(--red); font-weight:700;">2026. 05. 01</span></td>
+              <td><span style="color:var(--red); font-weight:600;">⚠ 만료 임박</span></td>
+            </tr>
+            <tr>
+              <td>Adobe Acrobat Pro</td>
+              <td>전사 공용 (48명)</td>
+              <td>2026. 06. 15</td>
+              <td style="color:var(--text-secondary);">정상</td>
+            </tr>
+          </tbody>
+        </table>
+        <p><span class="highlight-red">Adobe Creative Cloud 라이선스가 7일 후인 5월 1일에 만료됩니다.</span> 만료 후에는 모든 Adobe 앱의 편집 기능이 차단되어 업무에 지장이 생길 수 있습니다.</p>
+        <p>갱신을 위한 절차는 아래와 같습니다:</p>
+        <ul>
+          <li>WORK CONNECT 관리자 페이지 → 라이선스 관리 → 갱신 요청 버튼 클릭</li>
+          <li>또는 본 메일에 <span class="highlight-blue">회신하여 갱신 요청</span>을 해주시면 IT팀에서 처리해드립니다</li>
+          <li>갱신 처리에는 영업일 기준 <strong>최대 2일</strong>이 소요됩니다</li>
+        </ul>
+        <p>문의 사항이 있으시면 <a href="#">it-support@workconnect.io</a> 또는 메시지로 IT 관리팀에 연락해주세요.</p>
+        <p>감사합니다.<br>WORK CONNECT IT 관리팀 드림</p>
+      </div>
+
+      <div class="mail-attachments">
+        <div class="attachments-label">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+          첨부파일 2개
+        </div>
+        <div class="attach-list">
+          <div class="attach-item">
+            <div class="attach-icon" style="background:#E84040;">PDF</div>
+            <div class="attach-info">
+              <div class="attach-name">라이선스_갱신_가이드.pdf</div>
+              <div class="attach-size">1.2 MB</div>
+            </div>
+          </div>
+          <div class="attach-item">
+            <div class="attach-icon" style="background:#1E6FD9;">XLS</div>
+            <div class="attach-info">
+              <div class="attach-name">라이선스_현황_2026Q2.xlsx</div>
+              <div class="attach-size">84 KB</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reply Box -->
+      <div class="mail-reply-box">
+        <div class="reply-box-header">
+          <div class="reply-to-tabs">
+            <button class="reply-tab active">답장</button>
+            <button class="reply-tab">전체 답장</button>
+            <button class="reply-tab">전달</button>
+          </div>
+          <span style="margin-left:8px;">→</span>
+          <strong>IT 관리팀 (자동발송)</strong>
+        </div>
+        <div class="reply-editor" contenteditable="true"></div>
+        <div class="reply-toolbar">
+          <button class="reply-format-btn" title="굵게" style="font-weight:700;">B</button>
+          <button class="reply-format-btn" title="기울임" style="font-style:italic;">I</button>
+          <button class="reply-format-btn" title="밑줄" style="text-decoration:underline;">U</button>
+          <div style="width:1px;height:16px;background:var(--divider);margin:0 4px;"></div>
+          <button class="reply-format-btn" title="목록">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          </button>
+          <button class="reply-format-btn" title="링크">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          </button>
+          <button class="reply-format-btn" title="파일 첨부">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+          </button>
+          <button class="reply-send">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            전송
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /mail-viewer-content -->
+  </main>
+
+</div><!-- /main-layout -->
+
+<!-- 알림 패널 -->
+<div class="gnb-panel notif-panel" id="notifPanel">
+  <div class="notif-panel-header">
+    <span class="notif-panel-title">알림</span>
+    <span class="notif-mark-all" id="markAllRead">모두 읽음</span>
+  </div>
+  <div class="notif-list">
+    <div class="notif-item unread">
+      <div class="notif-icon" style="background:#E84040;">IT</div>
+      <div class="notif-body">
+        <div class="notif-text"><strong>IT 공지</strong> — Adobe 라이선스 만료 7일 전입니다</div>
+        <div class="notif-time">오후 2:30</div>
+      </div>
+      <div class="notif-unread-dot"></div>
+    </div>
+    <div class="notif-item unread">
+      <div class="notif-icon" style="background:#155dfc;">메</div>
+      <div class="notif-body">
+        <div class="notif-text"><strong>디자인팀 전체</strong> — 최은지: 시안 올렸습니다 확인 부탁드려요 🙏</div>
+        <div class="notif-time">오전 10:05</div>
+      </div>
+      <div class="notif-unread-dot"></div>
+    </div>
+    <div class="notif-item unread">
+      <div class="notif-icon" style="background:#7B5EA7;">캘</div>
+      <div class="notif-body">
+        <div class="notif-text"><strong>일정 알림</strong> — CONNECT UI 최종 리뷰 미팅이 30분 후 시작됩니다</div>
+        <div class="notif-time">오후 2:30</div>
+      </div>
+      <div class="notif-unread-dot"></div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon" style="background:#00A8A8;">팀</div>
+      <div class="notif-body">
+        <div class="notif-text"><strong>2026 Q2 프로젝트</strong> — 홍길동: @모두 내일 킥오프 미팅 확인해주세요</div>
+        <div class="notif-time">어제</div>
+      </div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-icon" style="background:#F5A623;">공</div>
+      <div class="notif-body">
+        <div class="notif-text"><strong>전사 공지</strong> — 2026년 상반기 워크샵 일정이 등록되었습니다</div>
+        <div class="notif-time">어제</div>
+      </div>
+    </div>
+  </div>
+  <div class="notif-footer">알림 전체 보기</div>
+</div>
+
+<!-- 프로필 드롭다운 -->
+<div class="gnb-panel profile-panel" id="profilePanel">
+  <div class="profile-panel-head">
+    <div class="profile-avatar-lg">나</div>
+    <div>
+      <div class="profile-name">김워크</div>
+      <div class="profile-email">wwd1209@workconnect.io</div>
+    </div>
+  </div>
+  <div class="profile-status">
+    <span class="status-label">상태</span>
+    <div class="status-options">
+      <span class="status-opt active">여유</span>
+      <span class="status-opt">바쁨</span>
+      <span class="status-opt">자리비움</span>
+    </div>
+  </div>
+  <div class="profile-menu">
+    <div class="profile-menu-item">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      내 프로필
+    </div>
+    <div class="profile-menu-item">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      환경설정
+    </div>
+    <div class="profile-menu-item">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+      알림 설정
+    </div>
+    <div class="profile-divider"></div>
+    <div class="profile-menu-item danger">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      로그아웃
+    </div>
+  </div>
+</div>
+
+<!-- Sender popup -->
+<div class="sender-popup" id="senderPopup">
+  <div class="sender-popup-head">
+    <div class="mail-view-avatar av-red" style="width:36px;height:36px;font-size:12px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;">IT</div>
+    <div>
+      <div class="sender-popup-name">IT 관리팀 (자동발송)</div>
+      <div class="sender-popup-email">it-notify@workconnect.io</div>
+    </div>
+  </div>
+  <div class="sender-popup-actions">
+    <div class="sender-popup-btn">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+      주소록에 추가하기
+    </div>
+    <div class="sender-popup-btn">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      메시지 보내기
+    </div>
+    <div class="sender-popup-btn">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      약속 대화
+    </div>
+  </div>
+</div>
+
+<!-- Remind popup -->
+<div class="remind-popup" id="remindPopup">
+  <div class="remind-opt">1시간 후</div>
+  <div class="remind-opt">내일</div>
+  <div class="remind-opt">다음 주</div>
+  <div class="remind-opt">사용자 지정...</div>
+</div>
+
+<script>
+  // Mail list selection
+  function selectMail(el) {
+    document.querySelectorAll('.mail-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+    el.classList.remove('unread');
+    el.querySelector('.unread-dot')?.remove();
+  }
+
+  // Filter chips
+  document.querySelectorAll('.filter-chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Nav items
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', function() {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Reply tabs
+  document.querySelectorAll('.reply-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.reply-tab').forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Star toggle
+  document.querySelectorAll('.mail-star').forEach(star => {
+    star.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (this.textContent === '☆') {
+        this.textContent = '★'; this.classList.add('starred');
+      } else {
+        this.textContent = '☆'; this.classList.remove('starred');
+      }
+    });
+  });
+
+  // Sender popup
+  const senderPopup = document.getElementById('senderPopup');
+  document.getElementById('senderAvatar').addEventListener('click', function(e) {
+    const rect = this.getBoundingClientRect();
+    senderPopup.style.top = (rect.bottom + 8) + 'px';
+    senderPopup.style.left = rect.left + 'px';
+    senderPopup.classList.toggle('show');
+    e.stopPropagation();
+  });
+  document.getElementById('senderName').addEventListener('click', function(e) {
+    const rect = this.getBoundingClientRect();
+    senderPopup.style.top = (rect.bottom + 8) + 'px';
+    senderPopup.style.left = rect.left + 'px';
+    senderPopup.classList.toggle('show');
+    e.stopPropagation();
+  });
+
+  // Remind popup
+  const remindPopup = document.getElementById('remindPopup');
+  document.getElementById('reminderBtn').addEventListener('click', function(e) {
+    const rect = this.getBoundingClientRect();
+    remindPopup.style.top = (rect.bottom + 8) + 'px';
+    remindPopup.style.left = rect.left + 'px';
+    remindPopup.classList.toggle('show');
+    e.stopPropagation();
+  });
+
+  // Close popups on outside click
+  document.addEventListener('click', function() {
+    senderPopup.classList.remove('show');
+    remindPopup.classList.remove('show');
+  });
+
+  // Reply send
+  document.querySelector('.reply-send').addEventListener('click', function() {
+    const editor = document.querySelector('.reply-editor');
+    if (editor.textContent.trim()) {
+      editor.innerHTML = '';
+      editor.blur();
+      alert('메일이 전송되었습니다.');
+    }
+  });
+
+  // Compose button
+  document.getElementById('btnCompose').addEventListener('click', function() {
+    alert('메일 작성 창이 열립니다. (구현 예정)');
+  });
+
+  // ── GNB Common Functionality ──────────────────────────────
+  (function() {
+    const notifPanel = document.getElementById('notifPanel');
+    const profilePanel = document.getElementById('profilePanel');
+    const hamburger = document.querySelector('.gnb-hamburger');
+    const localSidebar = document.querySelector('.mail-sidebar');
+
+    hamburger.addEventListener('click', function(e) {
+      e.stopPropagation();
+      this.classList.toggle('open');
+      if (localSidebar) {
+        localSidebar.style.display = localSidebar.style.display === 'none' ? '' : 'none';
+      }
+    });
+
+    document.querySelector('.gnb-icon-btn[title="알림"]').addEventListener('click', function(e) {
+      e.stopPropagation();
+      profilePanel.classList.remove('show');
+      notifPanel.classList.toggle('show');
+    });
+
+    document.querySelector('.gnb-avatar').addEventListener('click', function(e) {
+      e.stopPropagation();
+      notifPanel.classList.remove('show');
+      profilePanel.classList.toggle('show');
+    });
+
+    document.getElementById('markAllRead').addEventListener('click', function(e) {
+      e.stopPropagation();
+      document.querySelectorAll('.notif-item.unread').forEach(el => el.classList.remove('unread'));
+      document.querySelectorAll('.notif-unread-dot').forEach(el => el.remove());
+      const badge = document.querySelector('.gnb-badge');
+      if (badge) badge.style.display = 'none';
+    });
+
+    document.querySelectorAll('.status-opt').forEach(opt => {
+      opt.addEventListener('click', function(e) {
+        e.stopPropagation();
+        document.querySelectorAll('.status-opt').forEach(o => o.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    document.addEventListener('click', function() {
+      notifPanel.classList.remove('show');
+      profilePanel.classList.remove('show');
+    });
+    [notifPanel, profilePanel].forEach(p => p.addEventListener('click', e => e.stopPropagation()));
+  })();
+</script>
+</body>
+</html>
